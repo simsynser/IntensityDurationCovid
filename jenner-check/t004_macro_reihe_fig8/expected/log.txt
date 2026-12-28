@@ -1,0 +1,265 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample of the model output the script reads as work.fig8 */
+5          data fig8;
+6          	do t=1 to 100;
+7          		Scenario2_Austria=24*exp(-((t-40)**2)/(2*14**2));
+8          		Scenario5_Austria=30*exp(-((t-35)**2)/(2*12**2));
+9          		Scenario2_Sweden=18*exp(-((t-50)**2)/(2*16**2));
+10         		Scenario5_Sweden=26*exp(-((t-45)**2)/(2*13**2));
+11         		output;
+12         	end;
+13         	drop t;
+14         run;
+
+NOTE: The data set WORK.FIG8 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15
+16         libname outty "%sysfunc(pathname(work))";
+NOTE: Libref OUTTY refers to the same physical library as WORK.
+NOTE: Libref OUTTY was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_7bdee35dedcb419d90017891cac3d3e3/work/5c4cedd4-0f8b-4e06-aff5-00501e856790
+17         /*Figure 8*/
+18
+19         %MACRO reihe();
+20         	proc sql ;
+21         		create table seppal as
+22         		select name,
+23         				monotonic() as number
+24         		from dictionary.columns
+25         		where memname = 'FIG8' and LIBNAME='WORK';
+26         	quit;
+27         	proc sql;
+28         		select count(name) into: counter from dictionary.columns where memname = 'FIG8' and LIBNAME='WORK';
+29         	quit;
+30         	%do i=1 %to &counter.;
+31         		proc sql;
+32         			select distinct name into: names from seppal (where=(number=&i.));
+33         		quit;
+34
+35         		%if &i.<=2 %then %do;
+36         			%let Boarder=21.7956;
+37         		%end;
+38
+39         		%else %do;
+40         			%let Boarder=5.8;
+41         		%end;
+42
+43         		data javier_&i. (keep=ICU Scenario reffy time);
+44         			set work.fig8;
+45         			format Scenario $30. ;
+46         			rename &names.=ICU;
+47         			Scenario="&&names.";
+48         			reffy=&Boarder;
+49         			time=_N_;
+50         		run;
+51
+52
+53
+54
+55         	%end;
+56
+57         	data jaime;
+58         		set javier:;
+59         	run;
+60
+61         	proc datasets lib=work;
+62         		delete javier_:;
+63         	run;
+64         	quit;
+65
+66         %MEND;
+67         %reihe;
+NOTE: Table WORK.SEPPAL created, with 4 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.FIG8.
+NOTE: The data set WORK.JAVIER_1 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.FIG8.
+NOTE: The data set WORK.JAVIER_2 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.FIG8.
+NOTE: The data set WORK.JAVIER_3 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.FIG8.
+NOTE: The data set WORK.JAVIER_4 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.JAVIER_1.
+NOTE: There were 100 observations read from the data set WORK.JAVIER_2.
+NOTE: There were 100 observations read from the data set WORK.JAVIER_3.
+NOTE: There were 100 observations read from the data set WORK.JAVIER_4.
+NOTE: The data set WORK.JAIME has 400 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_7bdee35dedcb419d90017891cac3d3e3/work/5c4cedd4-0f8b-4e06-aff5-00501e856790
+       Filename           /tmp/work/r_7bdee35dedcb419d90017891cac3d3e3/work/5c4cedd4-0f8b-4e06-aff5-00501e856790
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    FIG8                             DATA               7KB  12/28/2026 05:40:04
+       2    JAIME                            DATA               7KB  12/28/2026 05:40:05
+       3    JAVIER_1                         DATA               4KB  12/28/2026 05:40:05
+       4    JAVIER_2                         DATA               4KB  12/28/2026 05:40:05
+       5    JAVIER_3                         DATA               4KB  12/28/2026 05:40:05
+       6    JAVIER_4                         DATA               4KB  12/28/2026 05:40:05
+       7    SEPPAL                           DATA               2KB  12/28/2026 05:40:04
+
+NOTE: Deleting WORK.JAVIER_1 (memtype=DATA).
+NOTE: Deleting WORK.JAVIER_2 (memtype=DATA).
+NOTE: Deleting WORK.JAVIER_3 (memtype=DATA).
+NOTE: Deleting WORK.JAVIER_4 (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68
+69         data outty.fig8;
+70         	set work.jaime;
+71         run;
+
+NOTE: There were 100 observations read from the data set WORK.JAIME.
+NOTE: The data set OUTTY.FIG8 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+72
+73         title1 "Product Sales";
+74
+75         PROC FORMAT ;
+76         VALUE $CARLOS 	"Scenario2_Austria" = "Scenario 7 Austria, R0=2.3"
+77         				"Scenario5_Austria" = "Scenario 9 Austria, R0=3.15"
+78         				"Scenario2_Sweden" = "Scenario 8 Sweden, R0=2.3"
+79         				"Scenario5_Sweden" = "Scenario 10 Sweden, R0=3.15" ;
+80         RUN ;
+NOTE: Format $CARLOS has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+81
+82         ods _all_ close;
+83
+84         ods graphics / reset outputfmt=png noborder imagename='fig8';
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=PNG).
+85
+86         ods listing
+87                image_dpi=300
+88                gpath="%sysfunc(pathname(work))";
+89         proc sgpanel data=outty.fig8;
+90         	panelby Scenario /LAYOUT= PANEL NOVARNAME;
+91         	format Scenario $CARLOS.;
+92         	colaxis grid label="time [days]";
+93         	rowaxis  grid label="number of ICU per 100000 inhabitants";
+94         	series x=time y=ICU			/ markers lineattrs=(pattern=solid color=blue thickness=1) markerattrs=(size=2.9 symbol=circlefilled color=blue) name="A" legendlabel='number of ICU needed per 100000 inhabitants';
+95         	refline reffy /axis=y  lineattrs=(pattern=shortdash color=black thickness=2) name="F" legendlabel='number of ICU available per 100000 inhabitants';
+96         	*xaxis valueattrs=(size=8 color=black) display=(noticks) offsetmin=0.02 offsetmax=0.02 label = "time[days]" labelattrs=(size=8 weight=normal) values=(0 to 2500 by 100);
+97         	*yaxis valueattrs=(size=8) values=(0 to 25 by 1) minor label = "Number of ICU per 100000 inhabitants" labelattrs=(size=8 weight=normal);
+98         	*keylegend "A" "F"/ location=outside position=bottom valueattrs=(size=5) across=4;
+99
+100        run;
+NOTE: Listing image output written to /tmp/work/r_7bdee35dedcb419d90017891cac3d3e3/work/5c4cedd4-0f8b-4e06-aff5-00501e856790/fig8.png.
+NOTE: PROCEDURE SGPANEL used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+101
+102        ods _all_ close;
+103
+104        ods graphics / reset outputfmt=png noborder imagename='fig8';
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=PNG).
+105
+106        ods listing
+107               image_dpi=300
+108               gpath="%sysfunc(pathname(work))";
+109        proc sgpanel data=outty.fig8;
+110        	panelby Scenario /LAYOUT= PANEL NOVARNAME;
+111        	format Scenario $CARLOS.;
+112        	colaxis grid label="time [days]";
+113        	rowaxis  grid label="number of ICU per 100000 inhabitants";
+114        	series x=time y=ICU			/ markers lineattrs=(pattern=solid color=blue thickness=1) markerattrs=(size=2.9 symbol=circlefilled color=blue) name="A" legendlabel='number of ICU needed per 100000 inhabitants';
+115        	refline reffy /axis=y  lineattrs=(pattern=shortdash color=black thickness=2) name="F" legendlabel='number of ICU available per 100000 inhabitants';
+116        	*xaxis valueattrs=(size=8 color=black) display=(noticks) offsetmin=0.02 offsetmax=0.02 label = "time[days]" labelattrs=(size=8 weight=normal) values=(0 to 2500 by 100);
+117        	*yaxis valueattrs=(size=8) values=(0 to 25 by 1) minor label = "Number of ICU per 100000 inhabitants" labelattrs=(size=8 weight=normal);
+118        	*keylegend "A" "F"/ location=outside position=bottom valueattrs=(size=5) across=4;
+119
+120        run;
+NOTE: Listing image output written to /tmp/work/r_7bdee35dedcb419d90017891cac3d3e3/work/5c4cedd4-0f8b-4e06-aff5-00501e856790/fig8.png.
+NOTE: PROCEDURE SGPANEL used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.10 seconds
+      
+

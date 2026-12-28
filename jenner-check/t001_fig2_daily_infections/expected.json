@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-28T05:40:48.456039Z",
+  "_captured_run_id": "r_172f913836fe45788249b7caec840144",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.FIG2 has 100 observations and 4 variables.",
+    "NOTE: There were 100 observations read from the data set WORK.FIG2.",
+    "NOTE: The data set OUTTY.FIG2 has 100 observations and 5 variables.",
+    "NOTE: PROCEDURE SGPLOT used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

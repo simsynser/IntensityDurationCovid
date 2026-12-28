@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-28T05:40:48.457479Z",
+  "_captured_run_id": "r_7bdee35dedcb419d90017891cac3d3e3",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.FIG8 has 100 observations and 4 variables.",
+    "NOTE: Table WORK.SEPPAL created, with 4 rows and 2 columns.",
+    "NOTE: There were 100 observations read from the data set WORK.FIG8.",
+    "NOTE: The data set WORK.JAVIER_1 has 100 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
