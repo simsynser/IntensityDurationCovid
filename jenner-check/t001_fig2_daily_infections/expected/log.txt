@@ -1,0 +1,116 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample of the model output the script reads as work.fig2 */
+5          data fig2;
+6          	do t=1 to 100;
+7          		_3=600000*pdf('normal',t,40,9)/pdf('normal',40,40,9);
+8          		_2_7=500000*pdf('normal',t,48,10)/pdf('normal',48,48,10);
+9          		_2_4=400000*pdf('normal',t,58,12)/pdf('normal',58,58,12);
+10         		_2_1=300000*pdf('normal',t,72,14)/pdf('normal',72,72,14);
+11         		output;
+12         	end;
+13         	drop t;
+14         run;
+
+NOTE: The data set WORK.FIG2 has 100 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15
+16         libname outty "%sysfunc(pathname(work))";
+NOTE: Libref OUTTY refers to the same physical library as WORK.
+NOTE: Libref OUTTY was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_172f913836fe45788249b7caec840144/work/d484e90f-f34e-418e-9992-87877589313b
+17         /*Figure 2*/
+18         data outty.fig2;
+19         	set work.fig2;
+20         	time=_N_;
+21         run;
+
+NOTE: There were 100 observations read from the data set WORK.FIG2.
+NOTE: The data set OUTTY.FIG2 has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+22
+23
+24
+25
+26         ods _all_ close;
+27
+28         ods graphics / reset outputfmt=png noborder imagename='fig2';
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=PNG).
+29
+30         ods listing
+31                image_dpi=300
+32                gpath="%sysfunc(pathname(work))";
+33
+34         proc sgplot data=outty.fig2 (where=(time<=200));
+35         	series x=time y=_3			/ markers lineattrs=(pattern=solid color=black thickness=1) markerattrs=(size=7 symbol=circlefilled color=black) name="A" legendlabel='R0=3';
+36         	series x=time y=_2_7		/ markers lineattrs=(pattern=shortdash color=blue thickness=1) markerattrs=(size=7 symbol=circlefilled color=blue) name="B" legendlabel='R0=2.7';
+37         	series x=time y=_2_4		/ markers lineattrs=(pattern=longdash color=green thickness=1) markerattrs=(size=7 symbol=circlefilled color=green) name="C" legendlabel='R0=2.4';
+38         	series x=time y=_2_1		/ markers lineattrs=(pattern=solid color=red thickness=1) markerattrs=(size=7 symbol=circlefilled color=red) name="D" legendlabel='R0=2.1';
+39         	xaxis valueattrs=(size=8 color=black) display=(noticks) offsetmin=0.02 offsetmax=0.02 label = "time[days]" labelattrs=(size=8 weight=normal) values=(0 to 200 by 10);
+40         	yaxis valueattrs=(size=8) values=(0 to 600000 by 10000) minor label = "Daily Infections per 100K inhabitants" labelattrs=(size=8 weight=normal);
+41         	keylegend "A" "B" "C" "D"/ location=outside position=bottom valueattrs=(size=7) across=4;
+42
+43         run;
+NOTE: Listing image output written to /tmp/work/r_172f913836fe45788249b7caec840144/work/d484e90f-f34e-418e-9992-87877589313b/fig2.png.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+44
+45         data outty.fig2a;
+46         	set outty.fig2;
+47         	_3a=_3/9065000*100;
+48         	_27a=_2_7*100/9065000;
+49         	_24a=_2_4*100/9065000;
+50         	_21a=_2_1*100/9065000;
+51         run;
+
+NOTE: There were 100 observations read from the data set OUTTY.FIG2.
+NOTE: The data set OUTTY.FIG2A has 100 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+52
+53         ods _all_ close;
+54
+55         ods graphics / reset outputfmt=png noborder imagename='fig2a';
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=PNG).
+56
+57         ods listing
+58                image_dpi=300
+59                gpath="%sysfunc(pathname(work))";
+60
+61         proc sgplot data=outty.fig2a (where=(time<=200));
+62         	series x=time y=_3a			/ markers lineattrs=(pattern=solid color=black thickness=1) markerattrs=(size=7 symbol=circlefilled color=black) name="A" legendlabel='R0=3';
+63         	series x=time y=_27a		/ markers lineattrs=(pattern=shortdash color=blue thickness=1) markerattrs=(size=7 symbol=circlefilled color=blue) name="B" legendlabel='R0=2.7';
+64         	series x=time y=_24a		/ markers lineattrs=(pattern=longdash color=green thickness=1) markerattrs=(size=7 symbol=circlefilled color=green) name="C" legendlabel='R0=2.4';
+65         	series x=time y=_21a		/ markers lineattrs=(pattern=solid color=red thickness=1) markerattrs=(size=7 symbol=circlefilled color=red) name="D" legendlabel='R0=2.1';
+66         	xaxis valueattrs=(size=8 color=black) display=(noticks) offsetmin=0.02 offsetmax=0.02 label = "time[days]" labelattrs=(size=8 weight=normal) values=(0 to 200 by 10);
+67         	yaxis valueattrs=(size=8) values=(0 to 8 by 0.5) minor label = "daily Infections [% total population]" labelattrs=(size=8 weight=normal);
+68         	keylegend "A" "B" "C" "D"/ location=outside position=bottom valueattrs=(size=7) across=4;
+69
+70         run;
+NOTE: Listing image output written to /tmp/work/r_172f913836fe45788249b7caec840144/work/d484e90f-f34e-418e-9992-87877589313b/fig2a.png.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+

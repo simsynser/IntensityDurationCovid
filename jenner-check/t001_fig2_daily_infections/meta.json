@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_fig2_daily_infections",
+  "source_file": "source/plots_for_goesser.sas",
+  "source_blob_sha": "66c6876d94a2bc27ccb6c7687cd9999615af0746",
+  "source_commit": "7e74d6a85954635e2300a34ba06bdee8b0bc6b9d",
+  "notes": "Figure 2 section: daily infections per 100K and as % of population (PROC SGPLOT). work.fig2 replaced by a 100-row sample; ODS output paths point to WORK; EPS output format set to PNG."
+}

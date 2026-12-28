@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_fig7_relative_fatalities",
+  "source_file": "source/plots_for_goesser.sas",
+  "source_blob_sha": "66c6876d94a2bc27ccb6c7687cd9999615af0746",
+  "source_commit": "7e74d6a85954635e2300a34ba06bdee8b0bc6b9d",
+  "notes": "Figure 7 section: normalise contact-reduction curves by their maximum via a PROC SQL macro variable, then PROC SGPLOT. work.fig7 replaced by a 100-row sample; ODS paths point to WORK; EPS set to PNG."
+}
